@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — ResumeAI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <h2 class="fw-bold mb-1">Candidate Dashboard</h2>
+      <p class="text-muted mb-0">Welcome, <strong>{{ session.get('user_name') }}</strong>. Track your resume score, extracted skills, and top job matches.</p>
+    </div>
+    <a href="{{ url_for('main.upload') }}" class="btn btn-primary">
+      <i class="bi bi-cloud-arrow-up me-2"></i>Upload New Resume (PDF)
+    </a>
+  </div>
+
+  {% if not latest %}
+  <div class="card-clean p-5 text-center">
+    <div class="kpi-icon bg-primary bg-opacity-10 text-primary mx-auto mb-3" style="width: 64px; height: 64px; font-size: 1.8rem;">
+      <i class="bi bi-file-earmark-arrow-up"></i>
+    </div>
+    <h4 class="fw-bold">No Resumes Analyzed Yet</h4>
+    <p class="text-muted mx-auto mb-4" style="max-width: 500px;">
+      Upload your PDF resume to get an instant AI readiness score, skill extraction via NLP, and ranked job recommendations.
+    </p>
+    <a href="{{ url_for('main.upload') }}" class="btn btn-primary btn-lg">
+      <i class="bi bi-upload me-2"></i>Upload Your First Resume
+    </a>
+  </div>
+  {% else %}
+  <!-- KPI Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="card-clean kpi-card p-3 h-100">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small text-muted fw-semibold">Latest Resume Score</div>
+            <div class="h2 fw-bold mb-0 text-primary">{{ latest.overall_score }}<span class="fs-6 text-muted">/100</span></div>
+          </div>
+          <div class="kpi-icon bg-primary bg-opacity-10 text-primary">
+            <i class="bi bi-award"></i>
+          </div>
+        </div>
+        <div class="progress mt-2">
+          <div class="progress-bar bg-primary" style="width: {{ latest.overall_score }}%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="card-clean kpi-card p-3 h-100" style="border-left-color: #0ea5e9;">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small text-muted fw-semibold">Extracted Skills</div>
+            <div class="h2 fw-bold mb-0">{{ latest.total_skills_count }}</div>
+          </div>
+          <div class="kpi-icon bg-info bg-opacity-10 text-info">
+            <i class="bi bi-tags"></i>
+          </div>
+        </div>
+        <small class="text-muted">Across {{ category_counts|length }} tech categories</small>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="card-clean kpi-card p-3 h-100" style="border-left-color: #10b981;">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small text-muted fw-semibold">Best Job Match</div>
+            <div class="h2 fw-bold mb-0 text-success">{{ latest.top_match_percentage }}%</div>
+          </div>
+          <div class="kpi-icon bg-success bg-opacity-10 text-success">
+            <i class="bi bi-briefcase"></i>
+          </div>
+        </div>
+        <small class="text-muted text-truncate d-block">{{ latest.top_job_title or 'N/A' }}</small>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="card-clean kpi-card p-3 h-100" style="border-left-color: #6366f1;">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small text-muted fw-semibold">Total Analyses</div>
+            <div class="h2 fw-bold mb-0">{{ history|length }}</div>
+          </div>
+          <div class="kpi-icon bg-secondary bg-opacity-10 text-secondary">
+            <i class="bi bi-clock-history"></i>
+          </div>
+        </div>
+        <a href="{{ url_for('main.analysis_detail', analysis_id=latest.analysis_id) }}" class="small text-decoration-none fw-semibold">
+          Open Latest Full Report <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-4">
+      <div class="card-clean card-accent-cyan p-4 h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-bar-chart-line text-primary me-2"></i>AI Score Breakdown</h5>
+        <div style="height: 260px;">
+          <canvas id="scoreBreakdownChart"
+            data-values='{{ [latest.skills_score|float, latest.experience_score|float, latest.education_score|float, latest.projects_score|float, latest.certifications_score|float, latest.completeness_score|float]|tojson }}'>
+          </canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card-clean card-accent-purple p-4 h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-pentagon-half text-purple me-2"></i>AI Competency Radar</h5>
+        <div style="height: 260px;">
+          <canvas id="competencyRadarChart"
+            data-values='{{ [latest.skills_score|float, latest.experience_score|float, latest.education_score|float, latest.projects_score|float, latest.certifications_score|float, latest.completeness_score|float]|tojson }}'>
+          </canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card-clean card-accent-emerald p-4 h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-pie-chart text-info me-2"></i>Skills by Category</h5>
+        <div style="height: 260px;">
+          <canvas id="skillCategoryChart"
+            data-labels='{{ category_counts.keys()|list|tojson }}'
+            data-values='{{ category_counts.values()|list|tojson }}'>
+          </canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recommended Jobs & Skill Gap Recommendations -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7">
+      <div class="card-clean p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0"><i class="bi bi-stars text-primary me-2"></i>Top Recommended Jobs</h5>
+          <a href="{{ url_for('main.jobs_list') }}" class="btn btn-sm btn-outline-primary">Browse All</a>
+        </div>
+        {% for job in matched_jobs %}
+        <div class="border rounded-3 p-3 mb-3">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <h6 class="fw-bold mb-1">
+                <a href="{{ url_for('main.job_detail', job_id=job.job_id) }}" class="text-decoration-none">{{ job.title }}</a>
+              </h6>
+              <div class="small text-muted">{{ job.company }} • {{ job.location }}</div>
+            </div>
+            <span class="badge {% if job.match_percentage >= 70 %}bg-success{% elif job.match_percentage >= 45 %}bg-primary{% else %}bg-secondary{% endif %} fs-6">
+              {{ job.match_percentage }}% Match
+            </span>
+          </div>
+          <div class="progress my-2" style="height: 6px;">
+            <div class="progress-bar bg-primary" style="width: {{ job.match_percentage }}%"></div>
+          </div>
+          <div class="small mt-2">
+            <span class="text-success fw-semibold me-2">
+              <i class="bi bi-check-circle me-1"></i>Matched: {{ job.matched_skills|length }}
+            </span>
+            {% if job.missing_required %}
+            <span class="text-danger fw-semibold">
+              <i class="bi bi-exclamation-triangle me-1"></i>Missing: {{ job.missing_required[:4]|join(', ') }}
+            </span>
+            {% else %}
+            <span class="text-success">All required skills matched!</span>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card-clean p-4 h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-lightbulb text-warning me-2"></i>AI Improvement Recommendations</h5>
+        <ul class="list-group list-group-flush mb-3">
+          {% for tip in recommendations %}
+          <li class="list-group-item px-0 py-2 small">
+            <i class="bi bi-arrow-right-circle text-primary me-2"></i>{{ tip }}
+          </li>
+          {% endfor %}
+        </ul>
+        <h6 class="fw-bold mt-3 mb-2 small text-uppercase text-muted">Top Extracted Skills</h6>
+        <div>
+          {% for sk in latest_skills[:14] %}
+          <span class="skill-badge skill-badge-primary">{{ sk.skill_name }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resume Analysis History Table -->
+  <div class="card-clean p-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Resume Analysis History</h5>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Resume File</th>
+            <th>Candidate</th>
+            <th>Score</th>
+            <th>Skills</th>
+            <th>Top Matched Job</th>
+            <th>Analyzed On</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in history %}
+          <tr>
+            <td class="fw-semibold">
+              <i class="bi bi-file-earmark-pdf text-danger me-1"></i>{{ item.original_filename }}
+            </td>
+            <td>{{ item.candidate_name or '-' }}</td>
+            <td><span class="badge bg-primary">{{ item.overall_score }} / 100</span></td>
+            <td>{{ item.total_skills_count }}</td>
+            <td>
+              {% if item.top_job_title %}
+                {{ item.top_job_title }} <span class="badge bg-success bg-opacity-75">{{ item.top_match_percentage }}%</span>
+              {% else %}
+                -
+              {% endif %}
+            </td>
+            <td class="small text-muted">{{ item.analyzed_at.strftime('%d %b %Y, %I:%M %p') if item.analyzed_at else '-' }}</td>
+            <td class="text-end">
+              <a href="{{ url_for('main.analysis_detail', analysis_id=item.analysis_id) }}" class="btn btn-sm btn-outline-primary">
+                View Report
+              </a>
+              <form method="POST" action="{{ url_for('main.delete_resume', resume_id=item.resume_id) }}" class="d-inline"
+                    onsubmit="return confirm('Delete this resume and analysis?');">
+                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 180" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="820" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="50%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#0c4a6e"/>
+    </linearGradient>
+    <linearGradient id="cBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="cPurple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c084fc"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="cPink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f472b6"/>
+      <stop offset="100%" stop-color="#db2777"/>
+    </linearGradient>
+    <linearGradient id="cGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="820" height="180" rx="20" fill="url(#bgGrad)"/>
+
+  <!-- Connecting glowing paths -->
+  <path d="M165 90 H245" stroke="#38bdf8" stroke-width="3" stroke-dasharray="6 6"/>
+  <path d="M375 90 H455" stroke="#c084fc" stroke-width="3" stroke-dasharray="6 6"/>
+  <path d="M585 90 H665" stroke="#34d399" stroke-width="3" stroke-dasharray="6 6"/>
+
+  <!-- Step 1: PDF Input -->
+  <g transform="translate(35,30)">
+    <rect width="130" height="120" rx="16" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+    <circle cx="65" cy="46" r="24" fill="url(#cBlue)"/>
+    <path d="M57 36h11l7 7v15a2 2 0 0 1-2 2H57a2 2 0 0 1-2-2V38a2 2 0 0 1 2-2z" fill="#fff"/>
+    <text x="65" y="92" text-anchor="middle" fill="#f8fafc" font-family="Inter, sans-serif" font-size="13" font-weight="700">1. PDF Upload</text>
+    <text x="65" y="109" text-anchor="middle" fill="#94a3b8" font-family="Inter, sans-serif" font-size="10">pdfplumber + PyPDF2</text>
+  </g>
+
+  <!-- Step 2: NLP Extraction -->
+  <g transform="translate(245,30)">
+    <rect width="130" height="120" rx="16" fill="#1e293b" stroke="#c084fc" stroke-width="2"/>
+    <circle cx="65" cy="46" r="24" fill="url(#cPurple)"/>
+    <circle cx="57" cy="46" r="5" fill="#fff"/>
+    <circle cx="73" cy="39" r="4" fill="#e9d5ff"/>
+    <circle cx="73" cy="53" r="4" fill="#e9d5ff"/>
+    <path d="M61 45l9-5M61 47l9 5" stroke="#fff" stroke-width="2"/>
+    <text x="65" y="92" text-anchor="middle" fill="#f8fafc" font-family="Inter, sans-serif" font-size="13" font-weight="700">2. NLP Engine</text>
+    <text x="65" y="109" text-anchor="middle" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="10">NLTK + spaCy NER</text>
+  </g>
+
+  <!-- Step 3: 100-Pt Scoring -->
+  <g transform="translate(455,30)">
+    <rect width="130" height="120" rx="16" fill="#1e293b" stroke="#f472b6" stroke-width="2"/>
+    <circle cx="65" cy="46" r="24" fill="url(#cPink)"/>
+    <path d="M53 52l8-10 6 5 10-12" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="65" y="92" text-anchor="middle" fill="#f8fafc" font-family="Inter, sans-serif" font-size="13" font-weight="700">3. AI Scoring</text>
+    <text x="65" y="109" text-anchor="middle" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="10">6 Weighted Metrics</text>
+  </g>
+
+  <!-- Step 4: TF-IDF Match -->
+  <g transform="translate(665,30)">
+    <rect width="130" height="120" rx="16" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+    <circle cx="65" cy="46" r="24" fill="url(#cGreen)"/>
+    <path d="M55 47l6 6 14-14" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="65" y="92" text-anchor="middle" fill="#f8fafc" font-family="Inter, sans-serif" font-size="13" font-weight="700">4. Job Match</text>
+    <text x="65" y="109" text-anchor="middle" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="10">TF-IDF + Cosine Sim</text>
+  </g>
+</svg>

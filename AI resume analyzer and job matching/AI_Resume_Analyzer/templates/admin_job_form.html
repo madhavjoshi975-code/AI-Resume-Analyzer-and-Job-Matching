@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Add New Job' if mode == 'add' else 'Edit Job' }} — Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card-clean p-4 p-md-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h3 class="fw-bold mb-0">{{ 'Add New Job Opportunity' if mode == 'add' else 'Update Job Listing' }}</h3>
+          <a href="{{ url_for('admin.admin_dashboard') }}" class="btn btn-sm btn-outline-secondary">Back</a>
+        </div>
+
+        <form method="POST">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Job Title <span class="text-danger">*</span></label>
+              <input type="text" name="title" class="form-control" value="{{ job.title if job else '' }}" placeholder="e.g. Python AI/ML Engineer" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Company Name <span class="text-danger">*</span></label>
+              <input type="text" name="company" class="form-control" value="{{ job.company if job else '' }}" placeholder="e.g. TechNova Labs" required>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Location</label>
+              <input type="text" name="location" class="form-control" value="{{ job.location if job else 'Remote / Hybrid' }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Job Type</label>
+              <select name="job_type" class="form-select">
+                <option value="Full-Time" {% if job and job.job_type == 'Full-Time' %}selected{% endif %}>Full-Time</option>
+                <option value="Internship" {% if job and job.job_type == 'Internship' %}selected{% endif %}>Internship</option>
+                <option value="Part-Time" {% if job and job.job_type == 'Part-Time' %}selected{% endif %}>Part-Time</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Experience Level</label>
+              <input type="text" name="experience_level" class="form-control" value="{{ job.experience_level if job else '0-2 Years (Fresher)' }}">
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Salary / Stipend Range</label>
+              <input type="text" name="salary_range" class="form-control" value="{{ job.salary_range if job else '' }}" placeholder="e.g. 6 - 9 LPA">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Education Required</label>
+              <input type="text" name="education_required" class="form-control" value="{{ job.education_required if job else 'B.Tech / B.E. in CS or IT' }}">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Required Skills (comma-separated) <span class="text-danger">*</span></label>
+            <input type="text" name="required_skills" class="form-control" value="{{ job.required_skills if job else '' }}" placeholder="Python, Flask, MySQL, Scikit-learn, Git" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Preferred Skills (comma-separated)</label>
+            <input type="text" name="preferred_skills" class="form-control" value="{{ job.preferred_skills if job else '' }}" placeholder="Docker, AWS, NLP">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Job Description <span class="text-danger">*</span></label>
+            <textarea name="description" rows="4" class="form-control" required>{{ job.description if job else '' }}</textarea>
+          </div>
+
+          <div class="form-check form-switch mb-4">
+            <input class="form-check-input" type="checkbox" id="isActiveSwitch" name="is_active"
+              {% if not job or job.is_active == 1 or job.is_active == 'on' %}checked{% endif %}>
+            <label class="form-check-label fw-semibold" for="isActiveSwitch">Active (visible for AI job matching)</label>
+          </div>
+
+          <button type="submit" class="btn btn-primary px-4 fw-semibold">
+            <i class="bi bi-save me-1"></i>{{ 'Create Job Listing' if mode == 'add' else 'Save Changes' }}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

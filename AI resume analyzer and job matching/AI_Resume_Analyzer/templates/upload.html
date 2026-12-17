@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Upload Resume — ResumeAI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card-clean p-4 p-md-5">
+        <h3 class="fw-bold mb-1">Upload Your PDF Resume</h3>
+        <p class="text-muted mb-4">Our NLP engine extracts skills, sections, and calculates job matches automatically.</p>
+
+        <form id="resumeUploadForm" method="POST" action="{{ url_for('main.upload') }}" enctype="multipart/form-data">
+          <div id="resumeDropzone" class="upload-dropzone mb-3">
+            <i class="bi bi-cloud-arrow-up display-4 text-primary"></i>
+            <h5 class="fw-bold mt-3 mb-1">Drag &amp; Drop your PDF resume here</h5>
+            <p class="text-muted small mb-2">or click to browse files (Max 5 MB, text-based .pdf only)</p>
+            <div id="selectedFileName" class="small text-secondary mt-2">No file selected</div>
+            <input id="resumeFileInput" type="file" name="resume_file" accept=".pdf,application/pdf" class="d-none" required>
+          </div>
+
+          <button id="analyzeSubmitBtn" type="submit" class="btn btn-primary btn-lg w-100 fw-semibold">
+            <i class="bi bi-cpu me-2"></i>Analyze Resume with AI
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card-clean p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-check2-circle text-success me-2"></i>What Our AI Extracts</h5>
+        <ul class="list-unstyled small text-secondary mb-0">
+          <li class="mb-2"><i class="bi bi-person-badge text-primary me-2"></i>Candidate Name, Email &amp; Phone Number</li>
+          <li class="mb-2"><i class="bi bi-code-slash text-primary me-2"></i>Technical Skills (Languages, Frameworks, AI/ML, DBs, Cloud)</li>
+          <li class="mb-2"><i class="bi bi-mortarboard text-primary me-2"></i>Education, Work Experience, Projects &amp; Certifications</li>
+          <li class="mb-2"><i class="bi bi-speedometer text-primary me-2"></i>Weighted Resume Score out of 100</li>
+          <li><i class="bi bi-briefcase text-primary me-2"></i>TF-IDF + Cosine Similarity Job Recommendations</li>
+        </ul>
+      </div>
+
+      <div class="card-clean p-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-folder2-open text-primary me-2"></i>Recent Uploads</h5>
+        {% if recent_resumes %}
+          {% for r in recent_resumes[:5] %}
+          <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+            <div class="text-truncate me-2">
+              <div class="fw-semibold small text-truncate">{{ r.original_filename }}</div>
+              <small class="text-muted">{{ r.file_size_kb }} KB • {{ r.total_skills_count or 0 }} skills</small>
+            </div>
+            {% if r.analysis_id %}
+            <a href="{{ url_for('main.analysis_detail', analysis_id=r.analysis_id) }}" class="btn btn-sm btn-outline-primary">
+              {{ r.overall_score }}/100
+            </a>
+            {% endif %}
+          </div>
+          {% endfor %}
+        {% else %}
+          <p class="small text-muted mb-0">You haven't uploaded any resumes yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

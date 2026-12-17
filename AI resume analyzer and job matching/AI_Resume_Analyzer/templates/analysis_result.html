@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+{% block title %}AI Analysis Report — ResumeAI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Header Summary Card -->
+  <div id="analysisReportHeader" class="card-clean card-accent-purple p-4 mb-4" data-score="{{ record.overall_score }}">
+    <div class="row align-items-center g-4">
+      <div class="col-md-auto text-center">
+        <div class="score-halo mx-auto">
+          <div class="score-circle mx-auto">
+            <div class="score-val" style="font-size: 1.65rem;">{{ record.overall_score }}</div>
+            <div class="score-label">Out of 100</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+          <h3 class="fw-bold mb-0">{{ record.candidate_name or 'Candidate' }}</h3>
+          <span class="badge bg-primary bg-opacity-10 text-primary">{{ record.original_filename }}</span>
+        </div>
+        <div class="text-muted small mb-3">
+          {% if record.candidate_email %}<span class="me-3"><i class="bi bi-envelope me-1"></i>{{ record.candidate_email }}</span>{% endif %}
+          {% if record.candidate_phone %}<span class="me-3"><i class="bi bi-telephone me-1"></i>{{ record.candidate_phone }}</span>{% endif %}
+          {% if github_data and github_data.github_url %}
+            <a href="{{ github_data.github_url }}" target="_blank" rel="noopener noreferrer" class="me-3 text-decoration-none fw-semibold text-dark">
+              <i class="bi bi-github me-1"></i>{{ github_data.github_username }}
+            </a>
+          {% endif %}
+          <span><i class="bi bi-tags me-1"></i>{{ record.total_skills_count }} Skills Extracted</span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('main.dashboard') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+          </a>
+          <a href="{{ url_for('main.upload') }}" class="btn btn-sm btn-primary">
+            <i class="bi bi-upload me-1"></i>Upload Improved Version
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Score Breakdown & Charts -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="card-clean p-4 h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-sliders text-primary me-2"></i>Section-wise Score Breakdown</h5>
+        {% set dimensions = [
+          ('Technical Skills (30% weight)', record.skills_score, 'bg-primary'),
+          ('Work Experience / Internships (20% weight)', record.experience_score, 'bg-info'),
+          ('Education Qualification (15% weight)', record.education_score, 'bg-indigo'),
+          ('Projects Portfolio (15% weight)', record.projects_score, 'bg-success'),
+          ('Certifications (10% weight)', record.certifications_score, 'bg-warning'),
+          ('Completeness & Contact Info (10% weight)', record.completeness_score, 'bg-dark')
+        ] %}
+        {% for label, val, bar_cls in dimensions %}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small fw-semibold mb-1">
+            <span>{{ label }}</span>
+            <span>{{ val }}%</span>
+          </div>
+          <div class="progress">
+            <div class="progress-bar {{ bar_cls }}" style="width: {{ val }}%; background-color: {% if bar_cls == 'bg-indigo' %}#6366f1{% endif %};"></div>
+          </div>
+        </div>
+        {% endfor %}
+
+        <hr>
+        <h6 class="fw-bold mb-2"><i class="bi bi-lightbulb text-warning me-2"></i>AI Improvement Recommendations</h6>
+        <ul class="small text-secondary mb-0 ps-3">
+          {% for tip in recommendations %}
+          <li class="mb-1">{{ tip }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card-clean card-accent-cyan p-4 h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-bar-chart text-primary me-2"></i>Visual Analytics</h5>
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6" style="height: 210px;">
+            <canvas id="scoreBreakdownChart"
+              data-values='{{ [record.skills_score|float, record.experience_score|float, record.education_score|float, record.projects_score|float, record.certifications_score|float, record.completeness_score|float]|tojson }}'>
+            </canvas>
+          </div>
+          <div class="col-sm-6" style="height: 210px;">
+            <canvas id="competencyRadarChart"
+              data-values='{{ [record.skills_score|float, record.experience_score|float, record.education_score|float, record.projects_score|float, record.certifications_score|float, record.completeness_score|float]|tojson }}'>
+            </canvas>
+          </div>
+        </div>
+        <h6 class="fw-bold mb-2">Top Job Compatibility Comparison</h6>
+        <div style="height: 180px;">
+          <canvas id="jobMatchChart"
+            data-labels='{{ matched_jobs[:5]|map(attribute="title")|list|tojson }}'
+            data-values='{{ matched_jobs[:5]|map(attribute="match_percentage")|list|tojson }}'>
+          </canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Extracted Skills & Parsed Resume Sections -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="card-clean p-4 h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-cpu text-primary me-2"></i>NLP Extracted Skills ({{ skills|length }})</h5>
+        {% if skills_by_category %}
+          {% for cat, items in skills_by_category.items() %}
+          <div class="mb-3">
+            <div class="small fw-bold text-uppercase text-muted mb-1">{{ cat }}</div>
+            <div>
+              {% for s in items %}
+                <span class="skill-badge skill-badge-primary">{{ s.skill_name }}</span>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted small">No recognized technical skills were detected. Try adding a dedicated Technical Skills section.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card-clean p-4 h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-layout-text-sidebar text-primary me-2"></i>Parsed Resume Sections</h5>
+        <ul class="nav nav-tabs small" role="tablist">
+          <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabEdu" type="button">Education</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabExp" type="button">Experience</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabProj" type="button">Projects</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabCert" type="button">Certifications</button></li>
+        </ul>
+        <div class="tab-content pt-3" style="max-height: 290px; overflow-y: auto;">
+          <div class="tab-pane fade show active text-pre-wrap text-secondary" id="tabEdu">
+            {{ record.education_text or 'No dedicated Education section detected.' }}
+          </div>
+          <div class="tab-pane fade text-pre-wrap text-secondary" id="tabExp">
+            {{ record.experience_text or 'No dedicated Experience section detected.' }}
+          </div>
+          <div class="tab-pane fade text-pre-wrap text-secondary" id="tabProj">
+            {{ record.projects_text or 'No dedicated Projects section detected.' }}
+          </div>
+          <div class="tab-pane fade text-pre-wrap text-secondary" id="tabCert">
+            {{ record.certifications_text or 'No dedicated Certifications section detected.' }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub Projects Connected to Resume -->
+  <div class="card-clean card-accent-emerald p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+      <div>
+        <h5 class="fw-bold mb-1">
+          <i class="bi bi-github me-2"></i>GitHub Projects Connected to Resume
+        </h5>
+        <div class="small text-muted">
+          {% if github_data and github_data.github_username %}
+            Connected Profile:
+            <a href="{{ github_data.github_url }}" target="_blank" rel="noopener noreferrer" class="fw-semibold text-decoration-none">
+              @{{ github_data.github_username }} <i class="bi bi-box-arrow-up-right small"></i>
+            </a>
+            {% if github_data.total_public_repos %}
+              • {{ github_data.total_public_repos }} public repositories scanned
+            {% endif %}
+          {% else %}
+            No GitHub profile URL was found in this resume. Enter a GitHub username below to match projects.
+          {% endif %}
+        </div>
+      </div>
+
+      <form method="POST" action="{{ url_for('main.refresh_github_projects', analysis_id=record.analysis_id) }}" class="d-flex gap-2 align-items-center">
+        <div class="input-group input-group-sm" style="max-width: 260px;">
+          <span class="input-group-text"><i class="bi bi-github"></i></span>
+          <input type="text" name="github_username" class="form-control"
+                 value="{{ github_data.github_username if github_data else '' }}"
+                 placeholder="GitHub username">
+        </div>
+        <button type="submit" class="btn btn-sm btn-dark">
+          <i class="bi bi-arrow-clockwise me-1"></i>{{ 'Refresh' if github_data and github_data.github_username else 'Fetch Repos' }}
+        </button>
+      </form>
+    </div>
+
+    {% if github_data and github_data.projects %}
+    <div class="row g-3">
+      {% for proj in github_data.projects %}
+      <div class="col-md-6">
+        <div class="border rounded-3 p-3 h-100 d-flex flex-column bg-light bg-opacity-50">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <div>
+              <div class="small text-muted text-uppercase fw-semibold" style="font-size: 0.7rem;">Mentioned in Resume</div>
+              <h6 class="fw-bold mb-0">{{ proj.mentioned_name }}</h6>
+            </div>
+            {% if proj.matched %}
+              <span class="badge bg-success">{{ proj.match_score }}% Repo Match</span>
+            {% elif proj.repo_url %}
+              <span class="badge bg-secondary">Search GitHub</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">No GitHub Link</span>
+            {% endif %}
+          </div>
+
+          {% if proj.matched %}
+          <div class="small mb-2">
+            <span class="fw-semibold text-primary"><i class="bi bi-journal-code me-1"></i>{{ proj.repo_name }}</span>
+            {% if proj.language %}
+              <span class="badge bg-primary bg-opacity-10 text-primary ms-1">{{ proj.language }}</span>
+            {% endif %}
+            {% if proj.stars %}
+              <span class="ms-2 text-muted"><i class="bi bi-star-fill text-warning me-1"></i>{{ proj.stars }}</span>
+            {% endif %}
+            {% if proj.forks %}
+              <span class="ms-2 text-muted"><i class="bi bi-diagram-2 me-1"></i>{{ proj.forks }}</span>
+            {% endif %}
+          </div>
+          {% endif %}
+
+          <p class="small text-secondary flex-grow-1 mb-3">{{ proj.description }}</p>
+
+          {% if proj.repo_url %}
+          <div class="d-flex justify-content-between align-items-center mt-auto">
+            {% if proj.updated_at %}
+              <small class="text-muted">Updated: {{ proj.updated_at }}</small>
+            {% else %}
+              <span></span>
+            {% endif %}
+            <a href="{{ proj.repo_url }}" target="_blank" rel="noopener noreferrer"
+               class="btn btn-sm {% if proj.matched %}btn-primary{% else %}btn-outline-dark{% endif %}">
+              <i class="bi bi-github me-1"></i>{{ 'Open Project on GitHub' if proj.matched else 'Find on GitHub' }}
+              <i class="bi bi-box-arrow-up-right ms-1"></i>
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+      <p class="small text-muted mb-0">No project titles were detected in the Projects section of this resume.</p>
+    {% endif %}
+
+    {% if github_data and github_data.all_repos_preview %}
+    <div class="mt-3 pt-2 border-top">
+      <a class="small text-decoration-none fw-semibold" data-bs-toggle="collapse" href="#allReposPreview" role="button">
+        <i class="bi bi-folder2-open me-1"></i>Browse Top Public Repositories from @{{ github_data.github_username }} ({{ github_data.all_repos_preview|length }})
+      </a>
+      <div class="collapse mt-2" id="allReposPreview">
+        <div class="d-flex flex-wrap gap-2">
+          {% for repo in github_data.all_repos_preview %}
+          <a href="{{ repo.html_url }}" target="_blank" rel="noopener noreferrer"
+             class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-git me-1"></i>{{ repo.name }}
+            {% if repo.language %}<span class="badge bg-light text-dark ms-1">{{ repo.language }}</span>{% endif %}
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Ranked Job Matches & Skill Gap Analysis -->
+  <div class="card-clean p-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-briefcase-fill text-primary me-2"></i>AI Job Recommendations &amp; Skill Gap Analysis</h5>
+    {% for job in matched_jobs %}
+    <div class="border rounded-3 p-4 mb-3">
+      <div class="row align-items-center g-3 mb-2">
+        <div class="col-md-8">
+          <h5 class="fw-bold mb-1">
+            #{{ loop.index }} —
+            <a href="{{ url_for('main.job_detail', job_id=job.job_id) }}" class="text-decoration-none">{{ job.title }}</a>
+          </h5>
+          <div class="small text-muted">
+            <strong>{{ job.company }}</strong> • {{ job.location }} • {{ job.job_type }} • {{ job.experience_level }}
+            {% if job.salary_range %} • <span class="text-dark fw-semibold">{{ job.salary_range }}</span>{% endif %}
+          </div>
+        </div>
+        <div class="col-md-4 text-md-end">
+          <span class="badge {% if job.match_percentage >= 70 %}bg-success{% elif job.match_percentage >= 45 %}bg-primary{% else %}bg-secondary{% endif %} fs-6 px-3 py-2">
+            {{ job.match_percentage }}% Overall Match
+          </span>
+          <div class="small text-muted mt-1">
+            TF-IDF Similarity: {{ job.tfidf_similarity_pct }}% | Skill Match: {{ job.skill_match_pct }}%
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3 mt-1">
+        <div class="col-md-6">
+          <div class="small fw-bold text-success mb-1"><i class="bi bi-check-circle me-1"></i>Matched Skills</div>
+          {% if job.matched_skills %}
+            {% for sk in job.matched_skills %}
+              <span class="skill-badge skill-badge-matched">{{ sk }}</span>
+            {% endfor %}
+          {% else %}
+            <span class="small text-muted">None matched directly</span>
+          {% endif %}
+        </div>
+        <div class="col-md-6">
+          <div class="small fw-bold text-danger mb-1"><i class="bi bi-exclamation-circle me-1"></i>Missing Skills (Skill Gap)</div>
+          {% for sk in job.missing_required %}
+            <span class="skill-badge skill-badge-missing">{{ sk }} (Required)</span>
+          {% endfor %}
+          {% for sk in job.missing_preferred %}
+            <span class="skill-badge skill-badge-preferred">{{ sk }} (Preferred)</span>
+          {% endfor %}
+          {% if not job.missing_required and not job.missing_preferred %}
+            <span class="small text-success fw-semibold">Zero skill gaps! Fully qualified.</span>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if job.gap_recommendations %}
+      <div class="bg-light rounded p-2 px-3 mt-3 small text-secondary">
+        <i class="bi bi-stars text-primary me-1"></i>{{ job.gap_recommendations|join(' ') }}
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

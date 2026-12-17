@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+{% block title %}ResumeAI — AI-Based Resume Analyzer & Job Matching System{% endblock %}
+
+{% block content %}
+<!-- Hero Section (Matches Reference Design) -->
+<section class="hero-section">
+  <canvas id="hero3dCanvas" aria-hidden="true"></canvas>
+  <div class="hero-glow-orb hero-glow-left" aria-hidden="true"></div>
+  <div class="hero-glow-orb hero-glow-right" aria-hidden="true"></div>
+
+  <div class="container position-relative" style="z-index: 2;">
+    <div class="row align-items-center g-4 g-lg-5">
+      <!-- Left Column -->
+      <div class="col-lg-6">
+        <span class="hero-badge mb-3">
+          <i class="bi bi-stars text-info me-2"></i>NLP + TF-IDF Cosine Similarity + Smart Scoring
+        </span>
+
+        <h1 class="hero-title fw-bold mb-3">
+          Analyze Your Resume with <span class="text-cyan-glow">AI</span> &amp; Match Your Ideal Job
+        </h1>
+
+        <p class="hero-subtitle mb-4">
+          Upload your PDF resume to extract technical skills using NLTK &amp; spaCy, get an instant 100-point AI readiness score, uncover skill gaps, and discover top-matching tech roles.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 mb-4 pb-1">
+          {% if session.get('user_id') %}
+            <a href="{{ url_for('main.upload') }}" class="btn btn-gradient-cta btn-lg px-4 py-2 fw-semibold">
+              <i class="bi bi-rocket-takeoff-fill me-2"></i>Upload &amp; Analyze <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+            <a href="{{ url_for('main.dashboard') }}" class="btn btn-hero-outline btn-lg px-4 py-2">
+              <i class="bi bi-speedometer2 me-2"></i>Go to Dashboard
+            </a>
+          {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-gradient-cta btn-lg px-4 py-2 fw-semibold">
+              <i class="bi bi-rocket-takeoff-fill me-2"></i>Start Free Analysis <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+            <a href="{{ url_for('main.jobs_list') }}" class="btn btn-hero-outline btn-lg px-4 py-2">
+              <i class="bi bi-briefcase me-2"></i>Explore {{ stats.jobs_count }} Open Roles
+            </a>
+          {% endif %}
+        </div>
+
+        <!-- 3 Glassmorphic Stat Cards -->
+        <div class="row g-3 mt-1">
+          <div class="col-4">
+            <div class="stat-glass-card">
+              <div class="stat-icon stat-icon-cyan">
+                <i class="bi bi-people-fill"></i>
+              </div>
+              <div>
+                <div class="stat-num">{{ stats.jobs_count }}+</div>
+                <div class="stat-lbl">Active Job Roles</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="stat-glass-card">
+              <div class="stat-icon stat-icon-green">
+                <i class="bi bi-graph-up-arrow"></i>
+              </div>
+              <div>
+                <div class="stat-num">{{ stats.analyses_count }}+</div>
+                <div class="stat-lbl">Resumes Analyzed</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="stat-glass-card">
+              <div class="stat-icon stat-icon-gold">
+                <i class="bi bi-star-fill"></i>
+              </div>
+              <div>
+                <div class="stat-num">{{ stats.users_count }}+</div>
+                <div class="stat-lbl">Registered Seekers</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: 3D Tilted Resume + AI Chip + Floating Orbit Icons + Overlapping Preview Card -->
+      <div class="col-lg-6">
+        <div class="hero-visual-stage mx-auto">
+          <!-- Glowing Orbital Rings -->
+          <div class="visual-orbit orbit-1" aria-hidden="true"></div>
+          <div class="visual-orbit orbit-2" aria-hidden="true"></div>
+
+          <!-- Floating App Icon Badges -->
+          <div class="float-badge-3d badge-chart" aria-hidden="true">
+            <i class="bi bi-graph-up-arrow"></i>
+          </div>
+          <div class="float-badge-3d badge-target" aria-hidden="true">
+            <i class="bi bi-bullseye"></i>
+          </div>
+          <div class="float-badge-3d badge-briefcase" aria-hidden="true">
+            <i class="bi bi-briefcase-fill"></i>
+          </div>
+
+          <!-- 3D Tilted Resume Document -->
+          <div class="resume-3d-sheet" aria-hidden="true">
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <div class="resume-avatar">
+                <i class="bi bi-person-fill"></i>
+              </div>
+              <span class="resume-doc-label">RESUME</span>
+            </div>
+            <div class="resume-line w-85"></div>
+            <div class="resume-line w-70"></div>
+            <div class="resume-line w-90 mt-3"></div>
+            <div class="resume-line w-60"></div>
+            <div class="resume-line w-80 mt-3"></div>
+            <div class="resume-line w-50"></div>
+
+            <!-- Glowing Neon AI Chip -->
+            <div class="ai-chip-badge">
+              <span>AI</span>
+              <div class="chip-pins-top"></div>
+              <div class="chip-pins-bottom"></div>
+            </div>
+          </div>
+
+          <!-- Overlapping Sample AI Analysis Preview Card -->
+          <div class="hero-card preview-glass-card shadow-lg">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="fw-semibold text-white small">
+                <i class="bi bi-graph-up-arrow text-info me-2"></i>Sample AI Analysis Preview
+              </span>
+              <span class="badge rounded-pill score-pill-green">Score: 86 / 100</span>
+            </div>
+
+            <div class="mb-2 pb-1">
+              <div class="d-flex justify-content-between small text-light mb-1">
+                <span>Python &amp; AI/ML Engineer</span>
+                <span class="text-info fw-semibold">91% Match</span>
+              </div>
+              <div class="progress preview-progress">
+                <div class="progress-bar bar-cyan-glow" style="width: 91%"></div>
+              </div>
+            </div>
+
+            <div class="mb-2 pb-1">
+              <div class="d-flex justify-content-between small text-light mb-1">
+                <span>Full-Stack Web Developer (Flask)</span>
+                <span class="text-info fw-semibold">84% Match</span>
+              </div>
+              <div class="progress preview-progress">
+                <div class="progress-bar bar-purple-glow" style="width: 84%"></div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small text-light mb-1">
+                <span>Junior Data Scientist</span>
+                <span class="text-info fw-semibold">78% Match</span>
+              </div>
+              <div class="progress preview-progress">
+                <div class="progress-bar bar-green-glow" style="width: 78%"></div>
+              </div>
+            </div>
+
+            <div class="border-top border-light border-opacity-10 pt-2">
+              <div class="small text-light opacity-75 mb-2" style="font-size: 0.78rem;">Detected Skills &amp; Top Insights:</div>
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <span class="chip-skill-dark">Python</span>
+                <span class="chip-skill-dark">Flask</span>
+                <span class="chip-skill-dark">Scikit-learn</span>
+                <span class="chip-skill-dark">spaCy</span>
+                <span class="chip-skill-dark">MySQL</span>
+              </div>
+              <span class="chip-missing-amber">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i>Missing: Docker
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Glowing Bottom Wave Divider -->
+  <div class="hero-wave-divider" aria-hidden="true">
+    <svg viewBox="0 0 1440 70" preserveAspectRatio="none">
+      <path d="M0,36 C320,76 740,0 1440,42 L1440,70 L0,70 Z" fill="#f8fafc"></path>
+      <path d="M0,36 C320,76 740,0 1440,42" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="2"></path>
+    </svg>
+  </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold">How the AI Pipeline Works</h2>
+      <p class="text-muted">End-to-end NLP &amp; Machine Learning workflow from PDF parsing to career recommendations</p>
+    </div>
+
+    <div class="mb-5 text-center">
+      <img src="{{ url_for('static', filename='images/ai-workflow.svg') }}" alt="AI Resume Analyzer Workflow" class="img-fluid rounded-4 shadow-lg workflow-banner">
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card-clean card-hover card-accent-cyan p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="kpi-icon bg-gradient-cyan text-white">
+              <i class="bi bi-file-earmark-text"></i>
+            </div>
+            <div class="cube-3d-wrap" aria-hidden="true">
+              <div class="cube-3d cube-cyan">
+                <span class="face front">PDF</span><span class="face back">NLP</span>
+                <span class="face right">AI</span><span class="face left">NER</span>
+                <span class="face top"></span><span class="face bottom"></span>
+              </div>
+            </div>
+          </div>
+          <h5 class="fw-bold">1. PDF Parsing &amp; NLP</h5>
+          <p class="text-muted mb-0">
+            Extracts raw text via <code>pdfplumber</code> &amp; <code>PyPDF2</code>, detects candidate contact info, segments sections, and extracts technical skills using <strong>NLTK</strong> &amp; <strong>spaCy</strong>.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card-clean card-hover card-accent-purple p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="kpi-icon bg-gradient-purple text-white">
+              <i class="bi bi-award"></i>
+            </div>
+            <div class="cube-3d-wrap" aria-hidden="true">
+              <div class="cube-3d cube-purple">
+                <span class="face front">100</span><span class="face back">ML</span>
+                <span class="face right">AI</span><span class="face left">95+</span>
+                <span class="face top"></span><span class="face bottom"></span>
+              </div>
+            </div>
+          </div>
+          <h5 class="fw-bold">2. 100-Point AI Scoring</h5>
+          <p class="text-muted mb-0">
+            Evaluates Skills, Experience, Education, Projects, Certifications, and Completeness using a weighted scoring engine and generates improvement tips.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card-clean card-hover card-accent-emerald p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="kpi-icon bg-gradient-emerald text-white">
+              <i class="bi bi-diagram-3"></i>
+            </div>
+            <div class="cube-3d-wrap" aria-hidden="true">
+              <div class="cube-3d cube-emerald">
+                <span class="face front">JOB</span><span class="face back">FIT</span>
+                <span class="face right">cos</span><span class="face left">GAP</span>
+                <span class="face top"></span><span class="face bottom"></span>
+              </div>
+            </div>
+          </div>
+          <h5 class="fw-bold">3. TF-IDF Job Matching</h5>
+          <p class="text-muted mb-0">
+            Vectorizes resume and job descriptions with <strong>Scikit-learn TF-IDF</strong> + <strong>Cosine Similarity</strong> to rank roles and highlight exact skill gaps.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Jobs Preview -->
+<section class="py-4 bg-white border-top">
+  <div class="container py-3">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h3 class="fw-bold mb-1">Featured Opportunities</h3>
+        <p class="text-muted mb-0">Compare your resume against curated industry &amp; fresher roles</p>
+      </div>
+      <a href="{{ url_for('main.jobs_list') }}" class="btn btn-outline-primary">
+        View All Jobs <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+    <div class="row g-4">
+      {% for job in featured_jobs %}
+      <div class="col-md-4">
+        <div class="card-clean card-hover p-4 h-100 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="badge bg-primary bg-opacity-10 text-primary">{{ job.job_type }}</span>
+            <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ job.location }}</small>
+          </div>
+          <h5 class="fw-bold mb-1">{{ job.title }}</h5>
+          <p class="text-muted small mb-3">{{ job.company }} • {{ job.experience_level }}</p>
+          <p class="small text-secondary flex-grow-1">{{ job.description[:130] }}...</p>
+          <div class="mb-3">
+            {% for sk in job.required_skills[:4] %}
+              <span class="skill-badge skill-badge-primary">{{ sk }}</span>
+            {% endfor %}
+          </div>
+          <a href="{{ url_for('main.job_detail', job_id=job.job_id) }}" class="btn btn-sm btn-outline-primary w-100">
+            Check Compatibility &amp; Skill Gap
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

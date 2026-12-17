@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} — ResumeAI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <a href="{{ url_for('main.jobs_list') }}" class="btn btn-sm btn-outline-secondary mb-3">
+    <i class="bi bi-arrow-left me-1"></i>Back to All Jobs
+  </a>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card-clean p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+          <div>
+            <span class="badge bg-primary bg-opacity-10 text-primary mb-2">{{ job.job_type }} • {{ job.experience_level }}</span>
+            <h2 class="fw-bold mb-1">{{ job.title }}</h2>
+            <div class="text-muted">{{ job.company }} • <i class="bi bi-geo-alt"></i> {{ job.location }}</div>
+          </div>
+          {% if job.salary_range %}
+          <span class="badge bg-light text-dark border fs-6 px-3 py-2">{{ job.salary_range }}</span>
+          {% endif %}
+        </div>
+
+        <h6 class="fw-bold mt-3">Role Description</h6>
+        <p class="text-secondary">{{ job.description }}</p>
+
+        {% if job.education_required %}
+        <h6 class="fw-bold mt-3">Education Requirement</h6>
+        <p class="text-secondary small">{{ job.education_required }}</p>
+        {% endif %}
+
+        <h6 class="fw-bold mt-3">Required Skills</h6>
+        <div class="mb-3">
+          {% for sk in job.required_skills %}
+            <span class="skill-badge skill-badge-primary">{{ sk }}</span>
+          {% endfor %}
+        </div>
+
+        {% if job.preferred_skills %}
+        <h6 class="fw-bold mt-3">Preferred / Good-to-Have Skills</h6>
+        <div>
+          {% for sk in job.preferred_skills %}
+            <span class="skill-badge skill-badge-preferred">{{ sk }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card-clean p-4 h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-diagram-3 text-primary me-2"></i>Personalized Skill Gap Analysis</h5>
+        {% if match_info %}
+          <p class="small text-muted mb-3">Compared against: <strong>{{ match_info.resume_filename }}</strong></p>
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="score-circle" style="width: 92px; height: 92px;">
+              <div class="score-val" style="font-size: 1.25rem;">{{ match_info.match_percentage }}%</div>
+              <div class="score-label" style="font-size: 0.62rem;">Match</div>
+            </div>
+            <div class="small">
+              <div><strong>TF-IDF Similarity:</strong> {{ match_info.tfidf_similarity_pct }}%</div>
+              <div><strong>Skill Overlap:</strong> {{ match_info.skill_match_pct }}%</div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="small fw-bold text-success mb-1">Matched Skills</div>
+            {% for sk in match_info.matched_skills %}
+              <span class="skill-badge skill-badge-matched">{{ sk }}</span>
+            {% else %}
+              <span class="small text-muted">No direct skill matches yet.</span>
+            {% endfor %}
+          </div>
+
+          <div class="mb-3">
+            <div class="small fw-bold text-danger mb-1">Missing Skills to Learn</div>
+            {% for sk in match_info.missing_required %}
+              <span class="skill-badge skill-badge-missing">{{ sk }} (Required)</span>
+            {% endfor %}
+            {% for sk in match_info.missing_preferred %}
+              <span class="skill-badge skill-badge-preferred">{{ sk }} (Preferred)</span>
+            {% endfor %}
+            {% if not match_info.missing_required and not match_info.missing_preferred %}
+              <span class="small text-success fw-semibold">You have all listed skills!</span>
+            {% endif %}
+          </div>
+
+          <div class="bg-light rounded p-3 small text-secondary">
+            <strong>Action Plan:</strong>
+            <ul class="mb-0 mt-1 ps-3">
+              {% for tip in match_info.gap_recommendations %}
+              <li>{{ tip }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% else %}
+          <p class="text-muted small mb-3">
+            {% if session.get('user_id') %}
+              Upload a resume to unlock instant compatibility scoring and missing-skill recommendations for this role.
+            {% else %}
+              Log in and upload your PDF resume to compare your skills against this role.
+            {% endif %}
+          </p>
+          <a href="{{ url_for('main.upload') if session.get('user_id') else url_for('auth.login') }}" class="btn btn-primary w-100">
+            {{ 'Upload Resume Now' if session.get('user_id') else 'Login to Analyze Fit' }}
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Create Account — ResumeAI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card-clean p-4 p-md-5">
+        <div class="text-center mb-4">
+          <div class="kpi-icon bg-primary bg-opacity-10 text-primary mx-auto mb-3">
+            <i class="bi bi-person-plus"></i>
+          </div>
+          <h3 class="fw-bold mb-1">Create Your Account</h3>
+          <p class="text-muted small">Start analyzing your resume &amp; matching top jobs</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.register') }}">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+            <input type="text" name="full_name" class="form-control" placeholder="e.g. Rahul Sharma" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email Address <span class="text-danger">*</span></label>
+            <input type="email" name="email" class="form-control" placeholder="rahul@example.com" required>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label fw-semibold">Phone (Optional)</label>
+              <input type="text" name="phone" class="form-control" placeholder="+91 9876543210">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label fw-semibold">Target Role / Headline</label>
+              <input type="text" name="headline" class="form-control" placeholder="B.Tech CSE Student">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Password <span class="text-danger">*</span></label>
+            <input type="password" name="password" class="form-control" minlength="6" placeholder="Minimum 6 characters" required>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Confirm Password <span class="text-danger">*</span></label>
+            <input type="password" name="confirm_password" class="form-control" minlength="6" placeholder="Re-enter password" required>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+            <i class="bi bi-check-circle me-1"></i>Register Now
+          </button>
+        </form>
+
+        <div class="text-center mt-4 small">
+          Already have an account?
+          <a href="{{ url_for('auth.login') }}" class="fw-semibold text-decoration-none">Sign in here</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

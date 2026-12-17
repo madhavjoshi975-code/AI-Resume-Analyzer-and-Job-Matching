@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Browse Jobs — ResumeAI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <h2 class="fw-bold mb-1">Job Opportunities</h2>
+      <p class="text-muted mb-0">
+        {% if has_resume %}
+          Jobs are automatically ranked by AI compatibility with your latest uploaded resume.
+        {% else %}
+          Log in and upload your resume to see personalized AI match scores for every job.
+        {% endif %}
+      </p>
+    </div>
+    <form class="d-flex gap-2" method="GET" action="{{ url_for('main.jobs_list') }}">
+      <input type="text" name="q" value="{{ search_q }}" class="form-control" placeholder="Search role, skill, company...">
+      <select name="job_type" class="form-select" style="width: 150px;">
+        <option value="">All Types</option>
+        <option value="Full-Time" {% if job_type_filter == 'Full-Time' %}selected{% endif %}>Full-Time</option>
+        <option value="Internship" {% if job_type_filter == 'Internship' %}selected{% endif %}>Internship</option>
+      </select>
+      <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i></button>
+    </form>
+  </div>
+
+  <div class="row g-4">
+    {% for job in jobs %}
+    {% set m = match_map.get(job.job_id) %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card-clean card-hover p-4 h-100 d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="badge bg-primary bg-opacity-10 text-primary">{{ job.job_type }}</span>
+          {% if m %}
+            <span class="badge {% if m.match_percentage >= 70 %}bg-success{% elif m.match_percentage >= 45 %}bg-primary{% else %}bg-secondary{% endif %}">
+              {{ m.match_percentage }}% Match
+            </span>
+          {% endif %}
+        </div>
+        <h5 class="fw-bold mb-1">{{ job.title }}</h5>
+        <p class="small text-muted mb-2">{{ job.company }} • {{ job.location }}</p>
+        <p class="small text-secondary flex-grow-1">{{ job.description[:140] }}...</p>
+        <div class="mb-3">
+          {% for sk in job.required_skills[:5] %}
+            <span class="skill-badge skill-badge-primary">{{ sk }}</span>
+          {% endfor %}
+        </div>
+        <a href="{{ url_for('main.job_detail', job_id=job.job_id) }}" class="btn btn-outline-primary btn-sm w-100">
+          View Details &amp; Skill Gap
+        </a>
+      </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+      <div class="card-clean p-5 text-center text-muted">No matching job listings found.</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
